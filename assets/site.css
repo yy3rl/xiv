@@ -316,10 +316,15 @@ a:hover, a[aria-current] {
     justify-content: space-between;
   }
   .board {
-    top: calc(22vh - 1.5rem);
+    top: calc(50vh + (0.75em - 53px) / 2);
+    top: calc(50svh + (0.75em - 53px) / 2);
+    transform: translateY(-50%);
     padding: 1.5rem 7%;
   }
-  .board-row { height: 24vh; }
+  .board-row {
+    height: 24vh;
+    height: 24svh;
+  }
   .page-archive nav {
     top: auto;
     left: 7%;
