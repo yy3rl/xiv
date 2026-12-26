@@ -140,12 +140,13 @@ const phone = window.matchMedia("(max-width: 700px)");
 const ios = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const iosSafari = ios && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
 const iosStatusBar = 50;
+const navigationBar = 18;
 
 function liftLightbox() {
   const lightbox = document.querySelector(".lightbox");
   if (!lightbox) return;
   const browserChrome = Math.max(0, screen.height - window.innerHeight);
-  const above = iosSafari ? Math.min(iosStatusBar, browserChrome) : browserChrome;
+  const above = iosSafari ? Math.min(iosStatusBar, browserChrome) : Math.max(0, browserChrome - navigationBar);
   const below = browserChrome - above;
   const limit = window.innerHeight * 0.14;
   const lift = phone.matches ? Math.max(-limit, Math.min(limit, (above - below) / 2)) : 0;
