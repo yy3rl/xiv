@@ -1,0 +1,251 @@
+const tracks = window.tracks || [];
+
+const player = document.querySelector(".player");
+const title = player.querySelector(".title");
+const toggle = player.querySelector(".toggle");
+const skip = player.querySelector(".skip");
+const pauseIcon = toggle.querySelector(".pause");
+const playIcon = toggle.querySelector(".play");
+const volumeControl = player.querySelector(".volume");
+const volumeValue = volumeControl.querySelector(".value");
+
+const audio = new Audio();
+audio.preload = "auto";
+
+let volume = 50;
+let queue = [];
+let current = -1;
+let failures = 0;
+
+function applyVolume() {
+  volumeValue.textContent = volume;
+  volumeControl.setAttribute("aria-valuenow", volume);
+  volumeControl.classList.toggle("at-min", volume === 0);
+  volumeControl.classList.toggle("at-max", volume === 100);
+  audio.volume = volume / 100;
+}
+
+function setVolume(value) {
+  volume = Math.max(0, Math.min(100, Math.round(value)));
+  applyVolume();
+}
+
+function shuffle() {
+  queue = tracks.map((_, i) => i);
+  for (let i = queue.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [queue[i], queue[j]] = [queue[j], queue[i]];
+  }
+  if (queue.length > 1 && queue[0] === current) queue.push(queue.shift());
+}
+
+function play() {
+  audio.play().catch(waitForGesture);
+}
+
+function nextTrack() {
+  if (!queue.length) shuffle();
+  current = queue.shift();
+  audio.src = tracks[current].src;
+  title.textContent = tracks[current].title;
+  play();
+}
+
+const gestures = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
+let waiting = false;
+
+function startFromGesture(e) {
+  if (player.contains(e.target)) return;
+  audio.play().catch(() => {});
+}
+
+function waitForGesture() {
+  if (waiting) return;
+  waiting = true;
+  gestures.forEach((type) => document.addEventListener(type, startFromGesture, true));
+}
+
+function stopWaiting() {
+  if (!waiting) return;
+  waiting = false;
+  gestures.forEach((type) => document.removeEventListener(type, startFromGesture, true));
+}
+
+function showPlaying(playing) {
+  pauseIcon.toggleAttribute("hidden", !playing);
+  playIcon.toggleAttribute("hidden", playing);
+  toggle.setAttribute("aria-label", playing ? "pause" : "play");
+}
+
+audio.addEventListener("play", () => {
+  stopWaiting();
+  showPlaying(true);
+});
+audio.addEventListener("pause", () => showPlaying(false));
+audio.addEventListener("playing", () => { failures = 0; });
+audio.addEventListener("ended", nextTrack);
+audio.addEventListener("error", () => {
+  if (++failures < tracks.length) nextTrack();
+});
+
+toggle.addEventListener("click", () => {
+  if (audio.paused) play();
+  else audio.pause();
+});
+
+skip.addEventListener("click", () => {
+  nextTrack();
+});
+
+volumeControl.addEventListener("pointerdown", (e) => {
+  const startY = e.clientY;
+  const startVolume = volume;
+  volumeControl.setPointerCapture(e.pointerId);
+  const move = (e) => setVolume(startVolume + (startY - e.clientY) / 2);
+  const end = () => {
+    volumeControl.removeEventListener("pointermove", move);
+    volumeControl.removeEventListener("pointerup", end);
+    volumeControl.removeEventListener("pointercancel", end);
+  };
+  volumeControl.addEventListener("pointermove", move);
+  volumeControl.addEventListener("pointerup", end);
+  volumeControl.addEventListener("pointercancel", end);
+});
+
+volumeControl.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  setVolume(volume - Math.sign(e.deltaY) * 5);
+}, { passive: false });
+
+volumeControl.addEventListener("keydown", (e) => {
+  const step = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[e.key];
+  if (step) {
+    e.preventDefault();
+    setVolume(volume + step);
+  }
+});
+
+if (tracks.length) {
+  player.hidden = false;
+  applyVolume();
+  showPlaying(false);
+  nextTrack();
+}
+
+const preloaded = new Map();
+let closeImage = () => {};
+
+function preload(tile) {
+  const full = new URL(tile.dataset.full, location.href).href;
+  if (!preloaded.has(full)) {
+    const loader = new Image();
+    loader.src = full;
+    preloaded.set(full, loader.decode().then(() => full, () => full));
+  }
+  return { full, ready: preloaded.get(full) };
+}
+
+function initArchive() {
+  const board = document.querySelector(".board");
+  if (!board) return;
+  const shade = document.querySelector(".shade");
+  const lightbox = document.querySelector(".lightbox");
+  const lightboxImg = lightbox.querySelector("img");
+  const lightboxCaption = lightbox.querySelector("figcaption");
+
+  const openImage = (tile) => {
+    const img = tile.querySelector("img");
+    const caption = tile.querySelector("figcaption");
+    const { full, ready } = preload(tile);
+    lightboxImg.dataset.pending = full;
+    lightboxImg.src = img.src;
+    lightboxImg.alt = img.alt;
+    ready.then(() => {
+      if (lightboxImg.dataset.pending === full) lightboxImg.src = full;
+    });
+    lightboxCaption.textContent = caption ? caption.textContent : "";
+    lightboxCaption.hidden = !caption;
+    shade.hidden = false;
+    lightbox.hidden = false;
+  };
+
+  closeImage = () => {
+    shade.hidden = true;
+    lightbox.hidden = true;
+  };
+
+  board.addEventListener("pointerover", (e) => {
+    const tile = e.target.closest(".tile");
+    if (tile) preload(tile);
+  });
+
+  board.addEventListener("focusin", (e) => {
+    const tile = e.target.closest(".tile");
+    if (tile) preload(tile);
+  });
+
+  board.addEventListener("click", (e) => {
+    const tile = e.target.closest(".tile");
+    if (tile) openImage(tile);
+  });
+
+  board.addEventListener("keydown", (e) => {
+    const tile = e.target.closest(".tile");
+    if (tile && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      openImage(tile);
+    }
+  });
+
+  lightbox.addEventListener("click", (e) => {
+    if (e.target !== lightboxImg) closeImage();
+  });
+
+  board.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      board.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }
+  }, { passive: false });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeImage();
+});
+
+let navigation = 0;
+
+async function navigate(href, push) {
+  const id = ++navigation;
+  try {
+    const response = await fetch(href);
+    if (!response.ok) throw new Error(response.status);
+    const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+    const next = doc.getElementById("page");
+    if (!next) throw new Error("no page");
+    if (id !== navigation) return;
+    if (push) history.pushState(null, "", href);
+    closeImage = () => {};
+    document.getElementById("page").replaceWith(document.adoptNode(next));
+    document.title = doc.title;
+    document.body.className = doc.body.className;
+    window.scrollTo(0, 0);
+    initArchive();
+  } catch {
+    location.href = href;
+  }
+}
+
+document.addEventListener("click", (e) => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const link = e.target.closest("a[href]");
+  if (!link || link.target || link.hasAttribute("download")) return;
+  const url = new URL(link.href);
+  if (url.origin !== location.origin || url.hash) return;
+  e.preventDefault();
+  navigate(url.href, true);
+});
+
+window.addEventListener("popstate", () => navigate(location.href, false));
+
+initArchive();

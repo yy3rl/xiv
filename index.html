@@ -1,93 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>@rsvlsr</title>
-<style>
-html, body {
-  margin: 0;
-  height: 100%;
-  background: #fff;
-  color: #000;
-  font-family: "Times New Roman", Times, serif;
-  font-size: 24px;
-  line-height: 1.25;
-}
-a {
-  color: inherit;
-  text-decoration: none;
-}
-a:hover {
-  text-decoration: underline;
-}
-main {
-  position: relative;
-  height: 100%;
-}
-.row {
-  position: absolute;
-  top: 52%;
-  left: 0;
-  right: 0;
-}
-.row > *, .links > * {
-  position: absolute;
-  top: 0;
-}
-.handle { left: 7%; }
-.roster {
-  left: 19.5%;
-  display: grid;
-  grid-template-columns: auto auto;
-  column-gap: 2.5em;
-}
-.roster em { font-style: italic; }
-.links { position: static; }
-.archive { left: 59.3%; }
-.tomestone { left: 70.2%; }
-.twt { left: 78.8%; }
-.yt { left: 86.6%; }
-@media (max-width: 700px) {
-  body { font-size: 20px; }
-  .row {
-    top: 40%;
-    padding: 0 7%;
-  }
-  .row > *, .links > * {
-    position: static;
-  }
-  .roster {
-    margin-top: 1em;
-    column-gap: 1.5em;
-  }
-  .links {
-    position: fixed;
-    left: 7%;
-    right: 7%;
-    bottom: 2em;
-    display: flex;
-    justify-content: space-between;
-  }
-}
-</style>
-</head>
-<body>
-<main>
-  <div class="row">
-    <a class="handle" href="./">@rsvlsr</a>
-    <div class="roster">
-      <span>iris valentine</span><em>exodus</em>
-      <span>sera haehyun</span><em>exodus</em>
-      <span>ilene yoon</span><em>rafflesia</em>
-    </div>
-    <nav class="links">
-      <a class="archive" href="archive/">archive</a>
-      <a class="tomestone" href="https://tomestone.gg/character/46541134/iris-valentine">tomestone</a>
-      <a class="twt" href="https://x.com/rsvlsr">twt</a>
-      <a class="yt" href="https://www.youtube.com/@rsvlsr">yt</a>
-    </nav>
+---
+layout: default
+title: "@rsvlsr"
+page_class: home
+---
+<div class="row">
+  <a class="handle" href="./">@rsvlsr</a>
+  <div class="roster">
+    <span>iris valentine</span><em>exodus</em>
+    <span>sera haehyun</span><em>exodus</em>
+    <span>ilene yoon</span><em>rafflesia</em>
   </div>
-</main>
-</body>
-</html>
+  <nav class="links">
+    <a class="archive" href="archive/">archive</a>
+    <a class="tomestone" href="https://tomestone.gg/character/46541134/iris-valentine">tomestone</a>
+    <a class="twt" href="https://x.com/rsvlsr">twt</a>
+    <a class="yt" href="https://www.youtube.com/@rsvlsr">yt</a>
+  </nav>
+</div>

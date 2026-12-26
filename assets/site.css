@@ -1,0 +1,274 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #fff;
+  color: #000;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 24px;
+  line-height: 1.25;
+}
+body {
+  position: relative;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:hover, a[aria-current] {
+  text-decoration: underline;
+}
+
+.player {
+  position: absolute;
+  left: 7%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  white-space: nowrap;
+}
+.page-home .player {
+  top: calc(52% - 2.9em);
+}
+.page-archive .player {
+  top: 6.5%;
+}
+.player[hidden] {
+  display: none;
+}
+.player .np {
+  margin-right: 0.5em;
+}
+.player button {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.player svg {
+  display: block;
+  fill: currentColor;
+}
+.player svg[hidden] {
+  display: none;
+}
+.player .icon {
+  width: 0.75em;
+  height: 0.75em;
+}
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 0.1em;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+}
+.volume svg {
+  width: 0.4em;
+  height: 0.8em;
+}
+.volume.at-min .down, .volume.at-max .up {
+  visibility: hidden;
+}
+
+.handle { left: 7%; }
+.archive { left: 59.3%; }
+.tomestone { left: 70.2%; }
+.twt { left: 78.8%; }
+.yt { left: 86.6%; }
+
+.page-home main {
+  position: relative;
+  height: 100%;
+}
+.page-home .row {
+  position: absolute;
+  top: 52%;
+  left: 0;
+  right: 0;
+}
+.page-home .row > *, .page-home .links > * {
+  position: absolute;
+  top: 0;
+}
+.page-home .links {
+  position: static;
+}
+.roster {
+  left: 19.5%;
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 2.5em;
+}
+.roster em {
+  font-style: italic;
+}
+
+.page-archive {
+  overflow: hidden;
+}
+.board {
+  position: absolute;
+  top: calc(19vh - 1.5rem);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 1.5rem 3%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.board-row {
+  display: flex;
+  gap: 10px;
+  height: 29vh;
+}
+.board-row::after {
+  content: "";
+  flex: none;
+  width: 1px;
+}
+.tile {
+  position: relative;
+  flex: none;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.tile img {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+.tile figcaption {
+  display: none;
+  position: absolute;
+  right: 0;
+  font-size: 16px;
+  font-style: italic;
+  white-space: nowrap;
+}
+.board-row:first-child figcaption {
+  right: auto;
+  left: 0;
+  bottom: 100%;
+  padding-bottom: 3px;
+}
+.board-row:last-child figcaption {
+  top: 100%;
+  padding-top: 3px;
+}
+.tile:hover figcaption {
+  display: block;
+}
+.page-archive nav {
+  position: absolute;
+  top: 92%;
+  left: 0;
+  right: 0;
+  z-index: 2;
+}
+.page-archive nav a {
+  position: absolute;
+  top: 0;
+}
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  mix-blend-mode: multiply;
+  background: linear-gradient(to bottom, #333 0%, #333 38%, #373737 48%, #3c3c3c 54%, #474747 60%, #595959 66%, #787878 72%, #a8a8a8 78%, #dedede 83%, #fff 85%);
+}
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.lightbox[hidden], .shade[hidden] {
+  display: none;
+}
+.lightbox figure {
+  position: relative;
+  margin: 0;
+}
+.lightbox figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  white-space: nowrap;
+  color: #fff;
+  font-size: 15px;
+  padding-bottom: 4px;
+}
+.lightbox img {
+  display: block;
+  cursor: default;
+  max-width: 73vw;
+  max-height: 72vh;
+}
+
+@media (max-width: 700px) {
+  body { font-size: 20px; }
+  .page-archive { font-size: 18px; }
+  .player {
+    right: 7%;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  .page-home .player {
+    top: auto;
+    bottom: calc(60% + 1em);
+  }
+  .page-archive .player {
+    top: 1.5em;
+  }
+  .page-home .row {
+    top: 40%;
+    padding: 0 7%;
+  }
+  .page-home .row > *, .page-home .links > * {
+    position: static;
+  }
+  .roster {
+    margin-top: 1em;
+    column-gap: 1.5em;
+  }
+  .page-home .links {
+    position: fixed;
+    top: auto;
+    left: 7%;
+    right: 7%;
+    bottom: 2em;
+    display: flex;
+    justify-content: space-between;
+  }
+  .board {
+    top: calc(22vh - 1.5rem);
+    padding: 1.5rem 7%;
+  }
+  .board-row { height: 24vh; }
+  .page-archive nav {
+    top: auto;
+    left: 7%;
+    right: 7%;
+    bottom: 2em;
+    display: flex;
+    justify-content: space-between;
+  }
+  .page-archive nav a { position: static; }
+  .lightbox img {
+    max-width: 90vw;
+  }
+}

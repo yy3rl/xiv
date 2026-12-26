@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ page.title }}</title>
+<link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+</head>
+<body class="page-{{ page.page_class }}">
+<div class="player" hidden>
+  <span class="np">np: <span class="title"></span></span>
+  <button class="toggle" type="button" aria-label="pause">
+    <svg class="icon pause" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>
+    <svg class="icon play" viewBox="0 0 10 10" hidden><polygon points="0,0 10,5 0,10"/></svg>
+  </button>
+  <button class="skip" type="button" aria-label="skip">
+    <svg class="icon" viewBox="0 0 10 10"><polygon points="0,0 7.5,5 0,10"/><rect x="8.25" width="1.75" height="10"/></svg>
+  </button>
+  <span class="volume" role="slider" tabindex="0" aria-label="volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+    <span class="value">50</span>
+    <svg viewBox="0 0 6 12"><polygon class="up" points="0,5 3,0 6,5"/><polygon class="down" points="0,7 3,12 6,7"/></svg>
+  </span>
+</div>
+<main id="page">
+{{ content }}
+</main>
+{% assign music = site.static_files | where_exp: "f", "f.path contains '/music/'" | sort: "path" %}
+<script>
+window.tracks = [
+{% for f in music %}{% assign ext = f.extname | downcase %}{% if ext == ".mp3" %}  { src: {{ f.path | relative_url | jsonify }}, title: {{ f.basename | jsonify }} },
+{% endif %}{% endfor %}];
+</script>
+<script src="{{ '/assets/site.js' | relative_url }}"></script>
+</body>
+</html>
