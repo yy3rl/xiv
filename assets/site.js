@@ -145,12 +145,21 @@ function preload(tile) {
   return { full, ready: preloaded.get(full) };
 }
 
+let boardOrder = null;
+
 function shuffleBoard(board) {
   const rows = [...board.querySelectorAll(".board-row")];
   const tiles = [...board.querySelectorAll(".tile")];
-  for (let i = tiles.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+  if (boardOrder) {
+    const rank = new Map(boardOrder.map((key, i) => [key, i]));
+    const last = boardOrder.length;
+    tiles.sort((a, b) => (rank.get(a.dataset.full) ?? last) - (rank.get(b.dataset.full) ?? last));
+  } else {
+    for (let i = tiles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+    }
+    boardOrder = tiles.map((tile) => tile.dataset.full);
   }
   tiles.forEach((tile, i) => rows[i % rows.length].appendChild(tile));
 }
