@@ -249,6 +249,7 @@ a:hover, a[aria-current] {
 .lightbox figure {
   position: relative;
   margin: 0;
+  transform: translateY(calc(-1 * var(--lift, 0px)));
 }
 .lightbox figcaption {
   position: absolute;
