@@ -7,6 +7,10 @@ html, body {
   font-size: 24px;
   line-height: 1.25;
 }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 body {
   position: relative;
 }
@@ -263,8 +267,8 @@ a:hover, a[aria-current] {
 }
 
 @media (max-width: 700px) {
-  body { font-size: 20px; }
-  .page-archive { font-size: 18px; }
+  body { font-size: 14px; }
+  .page-archive { font-size: 12.6px; }
   .player {
     right: 7%;
     flex-wrap: wrap;
@@ -330,7 +334,7 @@ a:hover, a[aria-current] {
     left: 7%;
     right: 7%;
     bottom: calc(2em + 40px);
-    font-size: 15px;
+    font-size: 10.5px;
     line-height: 1.25;
   }
   .lightbox img {
