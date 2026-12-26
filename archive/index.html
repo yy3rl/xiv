@@ -1,0 +1,93 @@
+---
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>archive — @rsvlsr</title>
+<style>
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #fff;
+  color: #000;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 24px;
+  line-height: 1.25;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+body {
+  display: flex;
+  flex-direction: column;
+}
+header {
+  display: flex;
+  gap: 2em;
+  padding: 1em 7%;
+}
+.board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 8px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.board-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 8px;
+}
+.board-row a {
+  flex: none;
+  height: 100%;
+}
+.board-row img {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+@media (max-width: 700px) {
+  body { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <a href="../">@rsvlsr</a>
+  <span>archive</span>
+</header>
+{% assign images = site.static_files | where_exp: "f", "f.path contains '/archive/images/'" | sort: "path" %}
+<main class="board">
+{% for row in (0..2) %}
+  <div class="board-row">
+  {% for image in images %}
+    {% assign slot = forloop.index0 | modulo: 3 %}
+    {% if slot == row %}
+    <a href="{{ image.path | relative_url }}"><img src="{{ image.path | relative_url }}" alt="{{ image.basename }}" loading="lazy"></a>
+    {% endif %}
+  {% endfor %}
+  </div>
+{% endfor %}
+</main>
+<script>
+const board = document.querySelector(".board");
+board.addEventListener("wheel", (e) => {
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+    board.scrollLeft += e.deltaY;
+    e.preventDefault();
+  }
+}, { passive: false });
+</script>
+</body>
+</html>
