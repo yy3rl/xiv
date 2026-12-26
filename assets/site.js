@@ -145,9 +145,20 @@ function preload(tile) {
   return { full, ready: preloaded.get(full) };
 }
 
+function shuffleBoard(board) {
+  const rows = [...board.querySelectorAll(".board-row")];
+  const tiles = [...board.querySelectorAll(".tile")];
+  for (let i = tiles.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+  }
+  tiles.forEach((tile, i) => rows[i % rows.length].appendChild(tile));
+}
+
 function initArchive() {
   const board = document.querySelector(".board");
   if (!board) return;
+  shuffleBoard(board);
   const shade = document.querySelector(".shade");
   const lightbox = document.querySelector(".lightbox");
   const lightboxImg = lightbox.querySelector("img");
