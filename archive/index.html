@@ -161,6 +161,7 @@ nav a {
 <body>
 {% assign images = site.static_files | where_exp: "f", "f.path contains '/archive/images/'" | sort: "path" %}
 {% assign thumbs = site.static_files | where_exp: "f", "f.path contains '/archive/thumbs/'" %}
+{% assign larges = site.static_files | where_exp: "f", "f.path contains '/archive/large/'" %}
 <main class="board">
 {% for row in (0..1) %}
   <div class="board-row">
@@ -170,7 +171,8 @@ nav a {
     {% assign caption = site.data.archive[image.name] %}
     {% assign thumb_name = image.name | append: ".webp" %}
     {% assign thumb = thumbs | where: "name", thumb_name | first %}
-    <figure class="tile" tabindex="0" data-full="{{ image.path | relative_url }}">
+    {% assign large = larges | where: "name", thumb_name | first %}
+    <figure class="tile" tabindex="0" data-full="{{ large.path | default: image.path | relative_url }}">
       <img src="{{ thumb.path | default: image.path | relative_url }}" alt="{{ caption | default: image.basename }}" loading="lazy">
       {% if caption %}<figcaption>{{ caption }}</figcaption>{% endif %}
     </figure>
@@ -200,20 +202,28 @@ const lightbox = document.querySelector(".lightbox");
 const lightboxImg = lightbox.querySelector("img");
 const lightboxCaption = lightbox.querySelector("figcaption");
 
+const preloaded = new Map();
+
+function preload(tile) {
+  const full = new URL(tile.dataset.full, location.href).href;
+  if (!preloaded.has(full)) {
+    const loader = new Image();
+    loader.src = full;
+    preloaded.set(full, loader.decode().then(() => full, () => full));
+  }
+  return { full, ready: preloaded.get(full) };
+}
+
 function openImage(tile) {
   const img = tile.querySelector("img");
   const caption = tile.querySelector("figcaption");
-  const full = new URL(tile.dataset.full, location.href).href;
+  const { full, ready } = preload(tile);
+  lightboxImg.dataset.pending = full;
   lightboxImg.src = img.src;
   lightboxImg.alt = img.alt;
-  if (full !== img.src) {
-    const loader = new Image();
-    loader.onload = () => {
-      if (lightboxImg.dataset.pending === full) lightboxImg.src = full;
-    };
-    lightboxImg.dataset.pending = full;
-    loader.src = full;
-  }
+  ready.then(() => {
+    if (lightboxImg.dataset.pending === full) lightboxImg.src = full;
+  });
   lightboxCaption.textContent = caption ? caption.textContent : "";
   lightboxCaption.hidden = !caption;
   shade.hidden = false;
@@ -224,6 +234,16 @@ function closeImage() {
   shade.hidden = true;
   lightbox.hidden = true;
 }
+
+board.addEventListener("pointerover", (e) => {
+  const tile = e.target.closest(".tile");
+  if (tile) preload(tile);
+});
+
+board.addEventListener("focusin", (e) => {
+  const tile = e.target.closest(".tile");
+  if (tile) preload(tile);
+});
 
 board.addEventListener("click", (e) => {
   const tile = e.target.closest(".tile");
