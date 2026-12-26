@@ -102,10 +102,45 @@ a:hover, a[aria-current] {
   left: 19.5%;
   display: grid;
   grid-template-columns: auto auto;
-  column-gap: 2.5em;
 }
 .roster em {
   font-style: italic;
+}
+.character {
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  outline: none;
+}
+.character .name {
+  padding-right: 2.5em;
+}
+.character .world em {
+  display: inline-block;
+  vertical-align: top;
+}
+.character:hover .name, .character:hover .world em,
+.character:focus-visible .name, .character:focus-visible .world em {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 88% / 100% 1px;
+}
+.details {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: calc(100% + 4.5em);
+  white-space: pre;
+}
+.character:hover .details, .character:focus-visible .details {
+  display: block;
+}
+@media (hover: none) {
+  .character:focus .name, .character:focus .world em {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 88% / 100% 1px;
+  }
+  .character:focus .details {
+    display: block;
+  }
 }
 
 .page-archive {
@@ -243,7 +278,21 @@ a:hover, a[aria-current] {
   }
   .roster {
     margin-top: 1em;
-    column-gap: 1.5em;
+  }
+  .page-home .roster {
+    position: relative;
+    left: auto;
+  }
+  .character {
+    position: static;
+  }
+  .character .name {
+    padding-right: 1.5em;
+  }
+  .details {
+    top: 100%;
+    left: 0;
+    margin-top: 1em;
   }
   .page-home .links {
     position: fixed;

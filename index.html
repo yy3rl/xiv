@@ -6,9 +6,13 @@ page_class: home
 <div class="row">
   <a class="handle" href="./">@rsvlsr</a>
   <div class="roster">
-    <span>iris valentine</span><em>exodus</em>
-    <span>sera haehyun</span><em>exodus</em>
-    <span>ilene yoon</span><em>rafflesia</em>
+  {% for character in site.data.characters %}
+    <div class="character" tabindex="0">
+      <span class="name">{{ character.name }}</span>
+      <span class="world"><em>{{ character.world }}</em></span>
+      <div class="details">{{ character.details | strip }}</div>
+    </div>
+  {% endfor %}
   </div>
   <nav class="links">
     <a class="archive" href="archive/">archive</a>
