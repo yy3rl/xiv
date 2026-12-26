@@ -22,7 +22,7 @@ function applyVolume() {
   volumeControl.setAttribute("aria-valuenow", volume);
   volumeControl.classList.toggle("at-min", volume === 0);
   volumeControl.classList.toggle("at-max", volume === 100);
-  audio.volume = volume / 100;
+  audio.volume = volume / 100 * 0.6;
 }
 
 function setVolume(value) {
