@@ -311,7 +311,8 @@ a:hover, a[aria-current] {
     top: auto;
     left: 7%;
     right: 7%;
-    bottom: 2em;
+    bottom: 28px;
+    font-size: 14px;
     display: flex;
     justify-content: space-between;
   }
@@ -329,7 +330,8 @@ a:hover, a[aria-current] {
     top: auto;
     left: 7%;
     right: 7%;
-    bottom: 2em;
+    bottom: 28px;
+    font-size: 14px;
     display: flex;
     justify-content: space-between;
   }
