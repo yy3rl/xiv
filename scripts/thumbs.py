@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -8,6 +9,7 @@ VARIANTS = [
     (ROOT / "archive" / "thumbs", 720, 80),
     (ROOT / "archive" / "large", 1600, 85),
 ]
+SIZES = ROOT / "_data" / "image_sizes.json"
 EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff"}
 
 
@@ -38,6 +40,13 @@ def main():
             if target.exists() and target.stat().st_mtime >= source.stat().st_mtime:
                 continue
             render(source, target, height, quality)
+
+    sizes = {}
+    for source in sources:
+        with Image.open(source) as image:
+            width, height = ImageOps.exif_transpose(image).size
+        sizes[source.name] = [width, height]
+    SIZES.write_text(json.dumps(sizes, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

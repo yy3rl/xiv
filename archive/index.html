@@ -17,8 +17,9 @@ page_class: archive
     {% assign thumb_name = image.name | append: ".webp" %}
     {% assign thumb = thumbs | where: "name", thumb_name | first %}
     {% assign large = larges | where: "name", thumb_name | first %}
+    {% assign size = site.data.image_sizes[image.name] %}
     <figure class="tile" tabindex="0" data-full="{{ large.path | default: image.path | relative_url }}">
-      <img src="{{ thumb.path | default: image.path | relative_url }}" alt="{{ caption | default: image.basename }}" loading="lazy">
+      <img src="{{ thumb.path | default: image.path | relative_url }}" alt="{{ caption | default: image.basename }}"{% if size %} width="{{ size[0] }}" height="{{ size[1] }}"{% endif %} loading="lazy">
       {% if caption %}<figcaption>{{ caption }}</figcaption>{% endif %}
     </figure>
     {% endif %}

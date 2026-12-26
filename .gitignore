@@ -2,3 +2,4 @@ _site/
 .jekyll-cache/
 archive/thumbs/
 archive/large/
+_data/image_sizes.json

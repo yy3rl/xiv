@@ -147,6 +147,25 @@ function preload(tile) {
 
 let boardOrder = null;
 
+function tileRatio(tile) {
+  const img = tile.querySelector("img");
+  const width = Number(img.getAttribute("width"));
+  const height = Number(img.getAttribute("height"));
+  return width && height ? width / height : null;
+}
+
+function sameWidth(a, b) {
+  const x = tileRatio(a);
+  const y = tileRatio(b);
+  return x !== null && y !== null && Math.abs(x - y) / Math.max(x, y) < 0.03;
+}
+
+function separateLeftmost(tiles, rowCount) {
+  if (rowCount < 2 || !sameWidth(tiles[0], tiles[1])) return;
+  const swap = tiles.findIndex((tile, i) => i > 1 && !sameWidth(tiles[0], tile));
+  if (swap > 1) [tiles[1], tiles[swap]] = [tiles[swap], tiles[1]];
+}
+
 function shuffleBoard(board) {
   const rows = [...board.querySelectorAll(".board-row")];
   const tiles = [...board.querySelectorAll(".tile")];
@@ -159,6 +178,7 @@ function shuffleBoard(board) {
       const j = Math.floor(Math.random() * (i + 1));
       [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
     }
+    separateLeftmost(tiles, rows.length);
     boardOrder = tiles.map((tile) => tile.dataset.full);
   }
   tiles.forEach((tile, i) => rows[i % rows.length].appendChild(tile));
