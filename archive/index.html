@@ -6,6 +6,7 @@ page_class: archive
 {% assign images = site.static_files | where_exp: "f", "f.path contains '/archive/images/'" | sort: "path" %}
 {% assign thumbs = site.static_files | where_exp: "f", "f.path contains '/archive/thumbs/'" %}
 {% assign larges = site.static_files | where_exp: "f", "f.path contains '/archive/large/'" %}
+<p class="note">always open to collabs / working, dm me !</p>
 <div class="board">
 {% for row in (0..1) %}
   <div class="board-row">

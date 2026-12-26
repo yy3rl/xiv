@@ -215,6 +215,14 @@ a:hover, a[aria-current] {
   position: absolute;
   top: 0;
 }
+.note {
+  position: absolute;
+  top: 6.5%;
+  left: 59.3%;
+  margin: 0;
+  font-size: 18px;
+  line-height: 30px;
+}
 .shade {
   position: fixed;
   inset: 0;
@@ -317,6 +325,14 @@ a:hover, a[aria-current] {
     justify-content: space-between;
   }
   .page-archive nav a { position: static; }
+  .note {
+    top: auto;
+    left: 7%;
+    right: 7%;
+    bottom: calc(2em + 40px);
+    font-size: 15px;
+    line-height: 1.25;
+  }
   .lightbox img {
     max-width: 90vw;
   }
