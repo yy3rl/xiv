@@ -350,7 +350,12 @@ a:hover, a[aria-current] {
   .lightbox figcaption {
     font-size: 10.5px;
   }
+  .lightbox {
+    bottom: auto;
+    height: 100vh;
+    height: 100dvh;
+  }
   .lightbox img {
-    max-width: 90vw;
+    max-width: 95vw;
   }
 }
