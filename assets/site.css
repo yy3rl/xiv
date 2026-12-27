@@ -11,6 +11,10 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
+html.night, html.night body {
+  background: #000;
+  color: #fff;
+}
 body {
   position: relative;
 }

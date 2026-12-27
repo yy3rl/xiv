@@ -1,4 +1,7 @@
-const tracks = window.tracks || [];
+const playlists = { day: window.tracks || [], night: window.nightTracks || [] };
+let mode = playlists.day.length ? "day" : "night";
+let tracks = playlists[mode];
+const saved = { day: { queue: [], current: -1, time: 0 }, night: { queue: [], current: -1, time: 0 } };
 
 const player = document.querySelector(".player");
 const title = player.querySelector(".title");
@@ -46,12 +49,36 @@ function play() {
   audio.play().catch(() => {});
 }
 
-function nextTrack(autoplay = true) {
-  if (!queue.length) shuffle();
-  current = queue.shift();
+function loadTrack(index, time, autoplay) {
+  current = index;
   audio.src = tracks[current].src;
   title.textContent = tracks[current].title;
+  if (time > 0) {
+    const src = audio.src;
+    audio.addEventListener("loadedmetadata", () => {
+      if (audio.src === src) audio.currentTime = time;
+    }, { once: true });
+  }
   if (autoplay) play();
+}
+
+function nextTrack(autoplay = true) {
+  if (!queue.length) shuffle();
+  loadTrack(queue.shift(), 0, autoplay);
+}
+
+function setNight(night) {
+  document.documentElement.classList.toggle("night", night);
+  const next = night ? "night" : "day";
+  if (!playlists[next].length || next === mode) return;
+  saved[mode] = { queue, current, time: audio.currentTime };
+  mode = next;
+  tracks = playlists[mode];
+  const resume = saved[mode];
+  queue = resume.queue;
+  failures = 0;
+  if (resume.current >= 0) loadTrack(resume.current, resume.time, wantPlaying);
+  else nextTrack(wantPlaying);
 }
 
 function showPlaying(playing) {
@@ -108,7 +135,7 @@ volumeControl.addEventListener("keydown", (e) => {
   }
 });
 
-if (tracks.length) {
+if (playlists.day.length || playlists.night.length) {
   player.hidden = false;
   applyVolume();
   showPlaying(false);
@@ -282,6 +309,11 @@ async function navigate(href, push) {
 
 document.addEventListener("click", (e) => {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (e.target.closest("[data-night-toggle]")) {
+    e.preventDefault();
+    setNight(!document.documentElement.classList.contains("night"));
+    return;
+  }
   const link = e.target.closest("a[href]");
   if (!link || link.target || link.hasAttribute("download")) return;
   const url = new URL(link.href);
