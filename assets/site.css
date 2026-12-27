@@ -212,6 +212,11 @@ a:hover, a[aria-current] {
 .tile:hover figcaption {
   display: block;
 }
+@media (hover: none) {
+  .tile:hover figcaption {
+    display: none;
+  }
+}
 .page-archive nav {
   position: absolute;
   top: 92%;

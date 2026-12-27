@@ -170,9 +170,24 @@ function preload(tile) {
   if (!preloaded.has(full)) {
     const loader = new Image();
     loader.src = full;
-    preloaded.set(full, loader.decode().then(() => full, () => full));
+    preloaded.set(full, loader.decode().then(() => true, () => false));
   }
   return { full, ready: preloaded.get(full) };
+}
+
+function whenIdle() {
+  return new Promise((resolve) => (window.requestIdleCallback || setTimeout)(resolve));
+}
+
+async function preloadBoard(board) {
+  if (document.readyState !== "complete") {
+    await new Promise((resolve) => window.addEventListener("load", resolve, { once: true }));
+  }
+  for (const tile of board.querySelectorAll(".tile")) {
+    if (!board.isConnected) return;
+    await whenIdle();
+    await preload(tile).ready;
+  }
 }
 
 let boardOrder = null;
@@ -218,6 +233,7 @@ function initArchive() {
   const board = document.querySelector(".board");
   if (!board) return;
   shuffleBoard(board);
+  preloadBoard(board);
   const shade = document.querySelector(".shade");
   const lightbox = document.querySelector(".lightbox");
   const lightboxImg = lightbox.querySelector("img");
@@ -227,11 +243,15 @@ function initArchive() {
     const img = tile.querySelector("img");
     const caption = tile.querySelector("figcaption");
     const { full, ready } = preload(tile);
+    const figure = lightboxImg.parentElement;
     lightboxImg.dataset.pending = full;
-    lightboxImg.src = img.src;
     lightboxImg.alt = img.alt;
-    ready.then(() => {
-      if (lightboxImg.dataset.pending === full) lightboxImg.src = full;
+    figure.style.visibility = "hidden";
+    ready.then(async (ok) => {
+      if (lightboxImg.dataset.pending !== full) return;
+      lightboxImg.src = ok ? full : img.src;
+      await lightboxImg.decode().catch(() => {});
+      if (lightboxImg.dataset.pending === full) figure.style.visibility = "";
     });
     lightboxCaption.textContent = caption ? caption.textContent : "";
     lightboxCaption.hidden = !caption;
