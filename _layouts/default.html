@@ -29,10 +29,10 @@
 {% assign night_music = site.static_files | where_exp: "f", "f.path contains '/music-night/'" | sort: "path" %}
 <script>
 window.tracks = [
-{% for f in music %}{% assign ext = f.extname | downcase %}{% if ext == ".mp3" %}  { src: {{ f.path | relative_url | jsonify }}, title: {{ f.basename | jsonify }} },
+{% for f in music %}{% assign ext = f.extname | downcase %}{% if ext == ".mp3" %}  { src: {{ f.path | relative_url | jsonify }}, title: {{ site.data.track_titles[f.name] | default: f.basename | jsonify }} },
 {% endif %}{% endfor %}];
 window.nightTracks = [
-{% for f in night_music %}{% assign ext = f.extname | downcase %}{% if ext == ".mp3" %}  { src: {{ f.path | relative_url | jsonify }}, title: {{ f.basename | jsonify }} },
+{% for f in night_music %}{% assign ext = f.extname | downcase %}{% if ext == ".mp3" %}  { src: {{ f.path | relative_url | jsonify }}, title: {{ site.data.track_titles[f.name] | default: f.basename | jsonify }} },
 {% endif %}{% endfor %}];
 </script>
 <script src="{{ '/assets/site.js' | relative_url }}"></script>
