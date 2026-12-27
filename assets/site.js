@@ -39,36 +39,19 @@ function shuffle() {
   if (queue.length > 1 && queue[0] === current) queue.push(queue.shift());
 }
 
+let wantPlaying = false;
+
 function play() {
-  audio.play().catch(waitForGesture);
+  wantPlaying = true;
+  audio.play().catch(() => {});
 }
 
-function nextTrack() {
+function nextTrack(autoplay = true) {
   if (!queue.length) shuffle();
   current = queue.shift();
   audio.src = tracks[current].src;
   title.textContent = tracks[current].title;
-  play();
-}
-
-const gestures = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
-let waiting = false;
-
-function startFromGesture(e) {
-  if (player.contains(e.target)) return;
-  audio.play().catch(() => {});
-}
-
-function waitForGesture() {
-  if (waiting) return;
-  waiting = true;
-  gestures.forEach((type) => document.addEventListener(type, startFromGesture, true));
-}
-
-function stopWaiting() {
-  if (!waiting) return;
-  waiting = false;
-  gestures.forEach((type) => document.removeEventListener(type, startFromGesture, true));
+  if (autoplay) play();
 }
 
 function showPlaying(playing) {
@@ -77,20 +60,20 @@ function showPlaying(playing) {
   toggle.setAttribute("aria-label", playing ? "pause" : "play");
 }
 
-audio.addEventListener("play", () => {
-  stopWaiting();
-  showPlaying(true);
-});
+audio.addEventListener("play", () => showPlaying(true));
 audio.addEventListener("pause", () => showPlaying(false));
 audio.addEventListener("playing", () => { failures = 0; });
-audio.addEventListener("ended", nextTrack);
+audio.addEventListener("ended", () => nextTrack());
 audio.addEventListener("error", () => {
-  if (++failures < tracks.length) nextTrack();
+  if (++failures < tracks.length) nextTrack(wantPlaying);
 });
 
 toggle.addEventListener("click", () => {
   if (audio.paused) play();
-  else audio.pause();
+  else {
+    wantPlaying = false;
+    audio.pause();
+  }
 });
 
 skip.addEventListener("click", () => {
@@ -129,7 +112,7 @@ if (tracks.length) {
   player.hidden = false;
   applyVolume();
   showPlaying(false);
-  nextTrack();
+  nextTrack(false);
 }
 
 const preloaded = new Map();
