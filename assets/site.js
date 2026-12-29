@@ -190,43 +190,87 @@ async function preloadBoard(board) {
   }
 }
 
-let boardOrder = null;
+let boardLayout = null;
 
 function tileRatio(tile) {
   const img = tile.querySelector("img");
   const width = Number(img.getAttribute("width"));
   const height = Number(img.getAttribute("height"));
-  return width && height ? width / height : null;
+  return width && height ? width / height : 1.5;
 }
 
-function sameWidth(a, b) {
-  const x = tileRatio(a);
-  const y = tileRatio(b);
-  return x !== null && y !== null && Math.abs(x - y) / Math.max(x, y) < 0.03;
+function shuffled(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
 
-function separateLeftmost(tiles, rowCount) {
-  if (rowCount < 2 || !sameWidth(tiles[0], tiles[1])) return;
-  const swap = tiles.findIndex((tile, i) => i > 1 && !sameWidth(tiles[0], tile));
-  if (swap > 1) [tiles[1], tiles[swap]] = [tiles[swap], tiles[1]];
+function fillRows(order, rowCount, rowHeight, gap) {
+  const rows = Array.from({ length: rowCount }, () => ({ tiles: [], edges: [], end: 0 }));
+  for (const tile of order) {
+    const row = rows.reduce((a, b) => (b.end < a.end ? b : a));
+    const edge = row.end + tileRatio(tile) * rowHeight;
+    row.tiles.push(tile);
+    row.edges.push(edge);
+    row.end = edge + gap;
+  }
+  return rows;
+}
+
+function scoreRows(rows, minOffset) {
+  let near = 0;
+  for (let a = 0; a < rows.length; a++) {
+    for (let b = a + 1; b < rows.length; b++) {
+      const lastA = rows[a].edges.length - 1;
+      const lastB = rows[b].edges.length - 1;
+      rows[a].edges.forEach((x, i) => rows[b].edges.forEach((y, j) => {
+        if (i === lastA && j === lastB) return;
+        if (Math.abs(x - y) < minOffset) near++;
+      }));
+    }
+  }
+  const ends = rows.map((r) => r.edges[r.edges.length - 1] || 0);
+  return near * 1e6 + Math.max(...ends) - Math.min(...ends);
+}
+
+function arrangeBoard(tiles, rowCount, rowHeight, gap) {
+  const minOffset = rowHeight * 0.25;
+  let best = null;
+  let bestScore = Infinity;
+  for (let attempt = 0; attempt < 3000 && bestScore >= 1e6; attempt++) {
+    const rows = fillRows(shuffled(tiles), rowCount, rowHeight, gap);
+    const score = scoreRows(rows, minOffset);
+    if (score < bestScore) {
+      best = rows;
+      bestScore = score;
+    }
+  }
+  for (let attempt = 0; attempt < 300; attempt++) {
+    const rows = fillRows(shuffled(tiles), rowCount, rowHeight, gap);
+    const score = scoreRows(rows, minOffset);
+    if (score < bestScore) {
+      best = rows;
+      bestScore = score;
+    }
+  }
+  return best.map((r) => r.tiles);
 }
 
 function shuffleBoard(board) {
   const rows = [...board.querySelectorAll(".board-row")];
   const tiles = [...board.querySelectorAll(".tile")];
-  if (boardOrder) {
-    const rank = new Map(boardOrder.map((key, i) => [key, i]));
-    const last = boardOrder.length;
-    tiles.sort((a, b) => (rank.get(a.dataset.full) ?? last) - (rank.get(b.dataset.full) ?? last));
-  } else {
-    for (let i = tiles.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
-    }
-    separateLeftmost(tiles, rows.length);
-    boardOrder = tiles.map((tile) => tile.dataset.full);
+  const byKey = new Map(tiles.map((tile) => [tile.dataset.full, tile]));
+  let layout = boardLayout && boardLayout.map((keys) => keys.map((key) => byKey.get(key)).filter(Boolean));
+  if (!layout || layout.flat().length !== tiles.length) {
+    const rowHeight = rows[0].getBoundingClientRect().height || 240;
+    const gap = parseFloat(getComputedStyle(rows[0]).columnGap) || 10;
+    layout = arrangeBoard(tiles, rows.length, rowHeight, gap);
+    boardLayout = layout.map((row) => row.map((tile) => tile.dataset.full));
   }
-  tiles.forEach((tile, i) => rows[i % rows.length].appendChild(tile));
+  layout.forEach((rowTiles, i) => rowTiles.forEach((tile) => rows[i].appendChild(tile)));
 }
 
 function initArchive() {
@@ -236,22 +280,25 @@ function initArchive() {
   preloadBoard(board);
   const shade = document.querySelector(".shade");
   const lightbox = document.querySelector(".lightbox");
-  const lightboxImg = lightbox.querySelector("img");
+  const figure = lightbox.querySelector("figure");
   const lightboxCaption = lightbox.querySelector("figcaption");
+  let opening = 0;
 
   const openImage = (tile) => {
     const img = tile.querySelector("img");
     const caption = tile.querySelector("figcaption");
     const { full, ready } = preload(tile);
-    const figure = lightboxImg.parentElement;
-    lightboxImg.dataset.pending = full;
-    lightboxImg.alt = img.alt;
+    const id = ++opening;
     figure.style.visibility = "hidden";
     ready.then(async (ok) => {
-      if (lightboxImg.dataset.pending !== full) return;
-      lightboxImg.src = ok ? full : img.src;
-      await lightboxImg.decode().catch(() => {});
-      if (lightboxImg.dataset.pending === full) figure.style.visibility = "";
+      if (id !== opening) return;
+      const fresh = new Image();
+      fresh.alt = img.alt;
+      fresh.src = ok ? full : img.src;
+      await fresh.decode().catch(() => {});
+      if (id !== opening) return;
+      figure.querySelector("img").replaceWith(fresh);
+      figure.style.visibility = "";
     });
     lightboxCaption.textContent = caption ? caption.textContent : "";
     lightboxCaption.hidden = !caption;
@@ -261,6 +308,7 @@ function initArchive() {
   };
 
   closeImage = () => {
+    opening++;
     shade.hidden = true;
     lightbox.hidden = true;
   };
@@ -289,7 +337,7 @@ function initArchive() {
   });
 
   lightbox.addEventListener("click", (e) => {
-    if (e.target !== lightboxImg) closeImage();
+    if (e.target.tagName !== "IMG") closeImage();
   });
 
   board.addEventListener("wheel", (e) => {

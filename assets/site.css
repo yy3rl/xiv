@@ -165,6 +165,10 @@ a:hover, a[aria-current] {
   padding: 1.5rem 3%;
   overflow-x: auto;
   overflow-y: hidden;
+  scrollbar-width: none;
+}
+.board::-webkit-scrollbar {
+  display: none;
 }
 .board-row {
   display: flex;
