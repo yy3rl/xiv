@@ -144,6 +144,7 @@ if (playlists.day.length || playlists.night.length) {
 
 const preloaded = new Map();
 let closeImage = () => {};
+let stepImage = () => {};
 
 const phone = window.matchMedia("(max-width: 700px)");
 
@@ -284,7 +285,23 @@ function initArchive() {
   const lightboxCaption = lightbox.querySelector("figcaption");
   let opening = 0;
 
+  let currentTile = null;
+
+  const orderedTiles = () => [...board.querySelectorAll(".tile")]
+    .map((tile) => ({ tile, box: tile.getBoundingClientRect() }))
+    .sort((a, b) => a.box.left - b.box.left || a.box.top - b.box.top)
+    .map(({ tile }) => tile);
+
+  const neighbour = (tile, direction) => {
+    const tiles = orderedTiles();
+    const index = tiles.indexOf(tile);
+    return tiles[(index + direction + tiles.length) % tiles.length];
+  };
+
   const openImage = (tile) => {
+    currentTile = tile;
+    preload(neighbour(tile, 1));
+    preload(neighbour(tile, -1));
     const img = tile.querySelector("img");
     const caption = tile.querySelector("figcaption");
     const { full, ready } = preload(tile);
@@ -306,6 +323,34 @@ function initArchive() {
     liftLightbox();
     lightbox.hidden = false;
   };
+
+  stepImage = (direction) => {
+    if (!lightbox.hidden && currentTile) openImage(neighbour(currentTile, direction));
+  };
+
+  lightbox.querySelector(".prev").addEventListener("click", (e) => {
+    e.stopPropagation();
+    stepImage(-1);
+  });
+
+  lightbox.querySelector(".next").addEventListener("click", (e) => {
+    e.stopPropagation();
+    stepImage(1);
+  });
+
+  let touchX = null;
+  lightbox.addEventListener("touchstart", (e) => {
+    touchX = e.touches.length === 1 ? e.touches[0].clientX : null;
+  }, { passive: true });
+  lightbox.addEventListener("touchend", (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 50) {
+      e.preventDefault();
+      stepImage(dx < 0 ? 1 : -1);
+    }
+  });
 
   closeImage = () => {
     opening++;
@@ -337,7 +382,8 @@ function initArchive() {
   });
 
   lightbox.addEventListener("click", (e) => {
-    if (e.target.tagName !== "IMG") closeImage();
+    if (e.target.tagName === "IMG") window.getSelection().removeAllRanges();
+    else closeImage();
   });
 
   board.addEventListener("wheel", (e) => {
@@ -350,6 +396,8 @@ function initArchive() {
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeImage();
+  if (e.key === "ArrowLeft") stepImage(-1);
+  if (e.key === "ArrowRight") stepImage(1);
 });
 
 let navigation = 0;
@@ -365,6 +413,7 @@ async function navigate(href, push) {
     if (id !== navigation) return;
     if (push) history.pushState(null, "", href);
     closeImage = () => {};
+    stepImage = () => {};
     document.getElementById("page").replaceWith(document.adoptNode(next));
     document.title = doc.title;
     document.body.className = doc.body.className;

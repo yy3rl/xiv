@@ -255,6 +255,8 @@ a:hover, a[aria-current] {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: pinch-zoom;
+  overscroll-behavior: contain;
 }
 .lightbox[hidden], .shade[hidden] {
   display: none;
@@ -272,6 +274,34 @@ a:hover, a[aria-current] {
   color: #fff;
   font-size: 15px;
   padding-bottom: 4px;
+}
+.lightbox .step {
+  position: absolute;
+  top: 16%;
+  bottom: 16%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: max(6vw, 64px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 40px;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transform: translateY(calc(-1 * var(--lift, 0px)));
+}
+.lightbox .prev {
+  left: 0;
+}
+.lightbox .next {
+  right: 0;
 }
 .lightbox img {
   display: block;
@@ -371,5 +401,10 @@ a:hover, a[aria-current] {
   }
   .lightbox img {
     max-width: 95vw;
+  }
+  .lightbox .step {
+    width: 48px;
+    font-size: 28px;
+    text-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
   }
 }
